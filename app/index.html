@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talleres de bici · Bolivia</title>
+<meta name="description" content="Mapa de talleres y tiendas de bicicletas en La Paz, El Alto, Cochabamba y Santa Cruz.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚲%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app" data-vista="mapa">
+  <aside class="panel">
+    <header class="top">
+      <h1>Talleres de bici</h1>
+      <div class="buscar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar por nombre o zona" autocomplete="off" aria-label="Buscar">
+      </div>
+      <div class="fila">
+        <select id="ciudad" aria-label="Ciudad"></select>
+        <button id="cerca" class="btn-cerca" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+          Cerca de mí
+        </button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Tipo">
+        <button class="chip on" data-tipo="">Todos</button>
+        <button class="chip" data-tipo="Taller"><i class="dot taller"></i>Talleres</button>
+        <button class="chip" data-tipo="Tienda"><i class="dot tienda"></i>Tiendas</button>
+        <button class="chip" data-tipo="Alquiler"><i class="dot alquiler"></i>Alquiler</button>
+      </div>
+    </header>
+    <div class="resultados">
+      <p class="conteo" id="conteo"></p>
+      <ul class="lista" id="lista"></ul>
+    </div>
+  </aside>
+  <main class="mapa" id="mapa" aria-label="Mapa"></main>
+  <button class="toggle" id="toggle" type="button">Ver lista</button>
+  <div class="aviso" id="aviso" role="status"></div>
+</div>
+<script src="vendor/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="hoja.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Netlify: /hoja.csv se sirve desde Google Sheets (mismo dominio, sin bloqueos)
+/hoja.csv  https://docs.google.com/spreadsheets/d/1m0xbctTDh75XdldC16_XXmg8VYGD6NCdCUFKiInmpF8/export?format=csv&gid=0  200
