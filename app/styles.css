@@ -25,7 +25,10 @@ button, input, select { font: inherit; color: inherit; }
 .mapa { height: 100%; min-height: 0; z-index: 0; }
 
 .top { padding: 16px 16px 8px; display: grid; gap: 10px; }
-h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: -.01em; }
+.titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
+h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+.marca { font-size: 13px; color: var(--taller); text-decoration: none; font-weight: 600; }
+.marca:hover { text-decoration: underline; }
 
 .buscar { position: relative; }
 .buscar svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--suave); }
