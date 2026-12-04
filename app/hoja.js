@@ -1,14 +1,12 @@
-// Lee la hoja de Google y la convierte en la lista de talleres que usa la app.
-// Para cambiar de hoja, edita HOJA_ID y HOJA_GID.
-const HOJA_ID = '1m0xbctTDh75XdldC16_XXmg8VYGD6NCdCUFKiInmpF8';
-const HOJA_GID = '0';
+// Lee las hojas de Google y las combina en la lista de talleres que usa la app.
+// La primera hoja tiene prioridad; las siguientes agregan talleres nuevos o completan datos faltantes.
+const HOJAS = [
+  { id: '1m0xbctTDh75XdldC16_XXmg8VYGD6NCdCUFKiInmpF8', gid: '0', fallback: 'hoja.csv' }, // original
+  { id: '1KkowcMlc4pLqOY11cym8Rho31lq1urA46uIuQuuS39I', gid: '0' }, // nueva
+];
 
 const Hoja = (() => {
-  const FUENTES = [
-    `https://docs.google.com/spreadsheets/d/${HOJA_ID}/export?format=csv&gid=${HOJA_GID}`,
-    'hoja.csv', // mismo servidor (proxy), por si el navegador bloquea Google
-  ];
-  const CLAVE_CACHE = 'talleres-hoja-v1';
+  const CLAVE_CACHE = 'talleres-hoja-v2';
 
   const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -128,7 +126,7 @@ const Hoja = (() => {
     if (t.lat) conocidas.set(norm(t.nombre) + '|' + norm(t.dir), [t.lat, t.lng]);
   });
 
-  function convertir(csv) {
+  function parsear(csv) {
     const filas = parseCSV(csv);
     const i0 = filas.findIndex((f) => f.some((c) => /nombre/i.test(c)));
     if (i0 < 0) throw new Error('La hoja no tiene la columna NombreTaller');
@@ -155,8 +153,16 @@ const Hoja = (() => {
         lng: c ? +(+c[1]).toFixed(6) : null,
       });
     }
-    // Primero los que tienen ubicación (se mantiene el orden de la hoja)
+    return lista;
+  }
+
+  function finalizar(lista) {
+    // Primero los que tienen ubicación (se mantiene el orden de las hojas)
     return unirDuplicados(lista).sort((a, b) => (a.lat ? 0 : 1) - (b.lat ? 0 : 1));
+  }
+
+  function convertir(csv) {
+    return finalizar(parsear(csv));
   }
 
   // Une filas repetidas: mismo nombre y (a menos de 50 m, o misma ciudad y dirección parecida)
@@ -195,17 +201,25 @@ const Hoja = (() => {
     } finally { clearTimeout(to); }
   }
 
-  async function cargar() {
-    for (const url of FUENTES) {
+  async function cargarHoja(h) {
+    const urls = [`https://docs.google.com/spreadsheets/d/${h.id}/export?format=csv&gid=${h.gid || '0'}`];
+    if (h.fallback) urls.push(h.fallback);
+    for (const url of urls) {
       try {
-        const lista = convertir(await traer(url));
-        if (lista.length) {
-          try { localStorage.setItem(CLAVE_CACHE, JSON.stringify({ fecha: Date.now(), lista })); } catch (e) {}
-          return { lista, origen: 'hoja', fecha: Date.now() };
-        }
+        return parsear(await traer(url));
       } catch (e) {
         console.warn('No se pudo leer', url, e.message);
       }
+    }
+    return [];
+  }
+
+  async function cargar() {
+    const partes = await Promise.all(HOJAS.map(cargarHoja));
+    const lista = finalizar(partes.flat());
+    if (lista.length) {
+      try { localStorage.setItem(CLAVE_CACHE, JSON.stringify({ fecha: Date.now(), lista })); } catch (e) {}
+      return { lista, origen: 'hoja', fecha: Date.now() };
     }
     return null;
   }
