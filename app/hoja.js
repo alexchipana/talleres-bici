@@ -4,7 +4,7 @@ const HOJAS = [
 ];
 
 const Hoja = (() => {
-  const CLAVE_CACHE = 'talleres-hoja-v3';
+  const CLAVE_CACHE = 'talleres-hoja-v4';
 
   const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
