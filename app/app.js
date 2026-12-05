@@ -51,6 +51,10 @@
     if (wa) out.push(`<a class="acc wa" href="https://wa.me/${wa.tel.replace('+', '')}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a>`);
     if (fijo) out.push(`<a class="acc" href="tel:${fijo.tel}">${ICON.tel}Llamar</a>`);
     if (t.lat) out.push(`<a class="acc" href="https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lng}" target="_blank" rel="noopener">${ICON.ir}Cómo llegar</a>`);
+    else if (t.dir || t.nombre) {
+      const qMaps = encodeURIComponent([t.nombre, t.dir, t.ciudad, 'Bolivia'].filter(Boolean).join(', '));
+      out.push(`<a class="acc" href="https://www.google.com/maps/search/?api=1&query=${qMaps}" target="_blank" rel="noopener">${ICON.ir}Buscar en Maps</a>`);
+    }
     if (t.web) out.push(`<a class="acc" href="${esc(t.web)}" target="_blank" rel="noopener">${ICON.web}Web</a>`);
     return out.length ? `<div class="acciones">${out.join('')}</div>` : '';
   }

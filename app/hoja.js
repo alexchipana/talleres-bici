@@ -1,12 +1,10 @@
-// Lee las hojas de Google y las combina en la lista de talleres que usa la app.
-// La primera hoja tiene prioridad; las siguientes agregan talleres nuevos o completan datos faltantes.
+// Lee la hoja de Google y la convierte en la lista de talleres que usa la app.
 const HOJAS = [
-  { id: '1m0xbctTDh75XdldC16_XXmg8VYGD6NCdCUFKiInmpF8', gid: '0', fallback: 'hoja.csv' }, // original
-  { id: '1KkowcMlc4pLqOY11cym8Rho31lq1urA46uIuQuuS39I', gid: '0' }, // nueva
+  { id: '1ziqQWNeLw-texObHZDVQu2LSrySLC_DMt3x6emGkopo', gid: '1006291434', fallback: 'hoja.csv' },
 ];
 
 const Hoja = (() => {
-  const CLAVE_CACHE = 'talleres-hoja-v2';
+  const CLAVE_CACHE = 'talleres-hoja-v3';
 
   const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -69,6 +67,7 @@ const Hoja = (() => {
       if (n.includes('sur')) return ['La Paz', 'Zona Sur'];
       if (n.includes('centro')) return ['La Paz', 'Centro'];
       if (n.includes('norte')) return ['La Paz', 'Zona Norte'];
+      if (n.includes('miraflores')) return ['La Paz', 'Miraflores'];
       return ['La Paz', ''];
     }
     // ciudad nueva: se muestra tal cual
@@ -90,9 +89,10 @@ const Hoja = (() => {
     s = String(s || '');
     const pats = [
       /3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
-      /[?&](?:q|ll|query|destination)=(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)/,
+      /[?&](?:q|ll|query|destination|mlat)=(-?\d+\.\d+)[,&]+(?:mlon=)?\+?(-?\d+\.\d+)/,
       /search\/(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)/,
       /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+      /#map=\d+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/,
       /^\s*(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)\s*$/, // "-16.5, -68.1"
     ];
     for (const p of pats) {
@@ -113,17 +113,22 @@ const Hoja = (() => {
   function webDe(...vals) {
     for (let v of vals) {
       v = String(v || '').trim();
-      if (!v || /goo\.gl|google\.[a-z.]+\/maps|what3words|w3w\.co|°/i.test(v)) continue;
+      if (!v || /goo\.gl|google\.[a-z.]+\/maps|openstreetmap\.org|what3words|w3w\.co|°/i.test(v)) continue;
       if (/^www\./i.test(v)) v = 'https://' + v;
       if (/^https?:\/\//i.test(v)) return v;
     }
     return '';
   }
 
+  const limpiar = (v) => (/^(no disp\.?|\(no encontrado\)|no encontrado|n\/a|-)$/i.test(v) ? '' : v);
+
   // Coordenadas conocidas (de la versión incluida en data.js) para filas cuyo enlace no se puede leer
   const conocidas = new Map();
   (typeof TALLERES !== 'undefined' ? TALLERES : []).forEach((t) => {
-    if (t.lat) conocidas.set(norm(t.nombre) + '|' + norm(t.dir), [t.lat, t.lng]);
+    if (t.lat) {
+      conocidas.set(norm(t.nombre) + '|' + norm(t.dir), [t.lat, t.lng]);
+      conocidas.set(norm(t.nombre) + '|' + norm(t.ciudad), [t.lat, t.lng]);
+    }
   });
 
   function parsear(csv) {
@@ -131,7 +136,7 @@ const Hoja = (() => {
     const i0 = filas.findIndex((f) => f.some((c) => /nombre/i.test(c)));
     if (i0 < 0) throw new Error('La hoja no tiene la columna NombreTaller');
     const C = columnas(filas[i0]);
-    const val = (f, i) => (i >= 0 ? String(f[i] ?? '').trim() : '');
+    const val = (f, i) => (i >= 0 ? limpiar(String(f[i] ?? '').trim()) : '');
 
     const lista = [];
     for (const f of filas.slice(i0 + 1)) {
@@ -142,7 +147,8 @@ const Hoja = (() => {
 
       const [ciudad, zona] = ciudadZona(val(f, C.zona));
       const c = coordsDe(val(f, C.coord)) || coordsDe(val(f, C.link)) || coordsDe(val(f, C.w3w))
-        || conocidas.get(norm(nombre) + '|' + norm(dir)) || null;
+        || conocidas.get(norm(nombre) + '|' + norm(dir))
+        || conocidas.get(norm(nombre) + '|' + norm(ciudad)) || null;
 
       lista.push({
         nombre, enc, dir, ciudad, zona,
