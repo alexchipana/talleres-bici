@@ -24,13 +24,13 @@ button, input, select { font: inherit; color: inherit; }
 .panel { display: flex; flex-direction: column; border-right: 1px solid var(--borde); min-height: 0; background: #fff; }
 .mapa { height: 100%; min-height: 0; z-index: 0; }
 
-.top { padding: 16px 16px 8px; display: grid; gap: 10px; }
-.titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
+.top { padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; }
+.titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 2px; min-width: 0; }
 h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
-.marca { font-size: 13px; color: var(--taller); text-decoration: none; font-weight: 600; }
+.marca { font-size: 13px; color: var(--taller); text-decoration: none; font-weight: 600; max-width: 100%; }
 .marca:hover { text-decoration: underline; }
 
-.buscar { position: relative; }
+.buscar { position: relative; width: 100%; min-width: 0; }
 .buscar svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--suave); }
 .buscar input {
   width: 100%; height: 42px; padding: 0 12px 0 38px;
@@ -39,9 +39,9 @@ h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
 }
 .buscar input:focus { border-color: #9ca3af; background: #fff; }
 
-.fila { display: flex; gap: 8px; }
+.fila { display: flex; gap: 8px; width: 100%; min-width: 0; }
 select {
-  flex: 1; min-width: 0; height: 40px; padding: 0 10px;
+  flex: 1 1 0%; min-width: 0; width: 0; height: 40px; padding: 0 10px;
   border: 1px solid var(--borde); border-radius: var(--radio); background: #fff; font-size: 15px;
 }
 .btn-cerca {
@@ -51,7 +51,7 @@ select {
 }
 .btn-cerca.cargando { opacity: .6; pointer-events: none; }
 
-.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; width: 100%; min-width: 0; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
